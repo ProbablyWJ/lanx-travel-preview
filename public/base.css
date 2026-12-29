@@ -37,9 +37,11 @@ small,.crumbs,.draft{font-size:.875rem;line-height:1.57143;color:var(--muted)}
 .brand{display:flex;align-items:center;min-height:44px;margin-right:auto;flex:none}
 .top .brand{margin-right:0}.preview-tag{margin-right:auto}.brand img{width:calc(var(--nav) * 2);height:calc(var(--nav) / 2);object-fit:contain;border-radius:0}
 .top nav,.top summary,.top nav a{display:flex;align-items:center;gap:8px;min-height:48px}
-.top nav{gap:32px;flex-wrap:wrap;row-gap:0}
-.top nav{margin-right:auto}
+.top nav{gap:0 clamp(20px,2vw,32px);flex-wrap:wrap;margin-right:auto}
 .top nav>a,.top summary{font-weight:650}
+.top nav :is([aria-current="page"],[data-current-section]){
+ text-decoration:underline;text-decoration-color:#f5c400;text-decoration-thickness:3px;text-underline-offset:6px
+}
 .top details{position:relative}
 .top details[open] summary svg{transform:rotate(180deg)}
 .top details div{position:absolute;top:100%;left:-16px;min-width:248px;background:white;padding:8px;border-radius:16px;box-shadow:var(--shadow)}
@@ -119,22 +121,23 @@ dialog h3{margin-right:32px;margin-bottom:16px}
 @media(max-width:1199.98px){
  :root{--nav:72px;--inset:32px;--page-extra:16px;--gap:16px;--row:32px;--space:80px;--head:24px}
  h1{font-size:2.5rem;line-height:1.2}h2{font-size:2rem;line-height:1.25}h3{font-size:1.25rem;line-height:1.4}
- .top nav{gap:0 20px;font-size:.9375rem}
+ .top nav{gap:0 16px;font-size:.9375rem}
  .top>.btn{padding-inline:16px;font-size:.9375rem}
  .grid.library{grid-template-columns:repeat(2,minmax(0,1fr))}
  .city div{padding:16px}.await{left:16px}
 }
 /* A narrow desktop window still has a full navigation row. */
-@media(max-width:999.98px){
+@media(max-width:1039.98px){
  .top{flex-wrap:wrap;gap:0 12px;padding-top:8px}
  .top nav{order:1;flex-basis:100%;justify-content:space-between;column-gap:8px}
  .top summary{gap:4px}
  .top summary svg{width:16px}
  .top details div{max-height:60dvh;overflow-y:auto}
 }
-@media(max-width:539.98px){
+@media(max-width:599.98px){
  .top{column-gap:8px;padding-block:4px}
- .top nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;font-size:.875rem}
+ .top nav{display:grid;grid-template-columns:auto 1fr 1.1fr;position:relative;font-size:clamp(.8125rem,3.8vw,.875rem);column-gap:4px}
+ .top nav>a:first-child{grid-row:span 2;min-width:44px;align-self:center}
  .top nav>a,.top summary{min-height:44px;justify-content:center}
  .top details{position:static}
  .top details div{top:100%;left:0;right:0;min-width:0}

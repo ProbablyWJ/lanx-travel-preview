@@ -442,12 +442,38 @@ function initScrollReveal(){
  reduced.addEventListener('change',stopReveal,opts)
 }
 
+// Keep the explicit preview switch when going home, without forwarding filters,
+// campaign data, article fragments, or form contents.
+function initHomeLinks(){
+ if(address().searchParams.get('consult')!=='off')return
+ for(const link of document.querySelectorAll('#primary>a:first-child,.top .brand')){
+  const url=new URL(link.getAttribute('href'),address())
+  link.setAttribute('href',url.pathname+'?consult=off')
+ }
+}
+
+// A same-page Home click should not reload a partially completed enquiry.
+// Cross-page navigation still uses the actual link, including a host's base path.
+function returnToTop(event,link){
+ if(offline||!link?.matches('.front .brand,.front #primary > a[aria-current="page"]')||
+    event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||link.target==='_blank')return false
+ const home=new URL(link.getAttribute('href'),address())
+ event.preventDefault()
+ if(home.href!==location.href)history.pushState(null,'',home.href)
+ window.scrollTo(0,0)
+ const toggle=document.querySelector('.hamb')
+ const focus=link.closest('#primary')&&toggle.getClientRects().length?toggle:link
+ focus.focus({preventScroll:true})
+ return true
+}
+
 // Only the isolated visitor build loads this entry point. No data writes, tracking or real enquiry delivery.
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s))
 const offline=false,current=location.pathname,filterScope=new AbortController()
 const address=()=>new URL(location.href)
 const track=()=>{}
 const pageMeta=()=>({})
+initHomeLinks()
 const menu=$('.hamb')
 const close=()=>{
  menu.setAttribute('aria-expanded','false')
@@ -466,6 +492,7 @@ document.addEventListener('click',event=>{
  if(target.matches('#primary summary')){
   for(const item of $$('#primary details'))if(!item.contains(target))item.open=false
  }else if(target!==menu)close()
+ if(returnToTop(event,target))return
  if(target.matches('[data-share]'))share()
  if(target.matches('[data-wa]')&&data.shareable){
   if(target.matches('[data-wa=hero]')){
