@@ -442,6 +442,54 @@ function initScrollReveal(){
  reduced.addEventListener('change',stopReveal,opts)
 }
 
+// Delegate once: offline page changes replace the entire header.
+function initNavigation(){
+ const expanded=()=>$('.hamb')?.getAttribute('aria-expanded')==='true'
+ function fold(except){
+  for(const group of $$('#primary details[open]'))if(group!==except)group.open=false
+ }
+ function close(){
+  fold()
+  if(expanded())$('.hamb').setAttribute('aria-expanded','false')
+ }
+ document.addEventListener('click',event=>{
+  const button=event.target.closest('.hamb')
+  if(button){
+   if(expanded())close()
+   else button.setAttribute('aria-expanded','true')
+  }else if(event.target.closest('#primary summary'))fold(event.target.closest('details'))
+  else close()
+ })
+ document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||$('dialog')?.open)return
+  const group=$('#primary details[open]')
+  if(group){fold();group.querySelector('summary').focus()}
+  else if(expanded()){close();$('.hamb').focus()}
+ })
+ document.addEventListener('focusin',event=>{
+  if(!event.target.closest('#primary,.hamb'))close()
+ })
+ // Wait for Tab to finish. Folding on pointer focus could move a link
+ // between pointerdown and click in the vertically stacked menu.
+ document.addEventListener('keyup',event=>{
+  if(event.key!=='Tab')return
+  if(event.target.closest('#primary'))fold(event.target.closest('details'))
+  else close()
+ })
+ if(typeof matchMedia!=='function')return
+ const phone=matchMedia('(pointer:coarse) and (max-width:767.98px), (pointer:coarse) and (max-height:500px) and (max-width:959.98px)')
+ function reset(){
+  const focus=document.activeElement
+  const summary=focus?.closest('#primary details')?.querySelector('summary')
+  close()
+  if(!focus?.closest('#primary,.hamb'))return
+  const next=phone.matches?$('.hamb'):summary||(focus.matches('.hamb')?$('#primary > a'):focus)
+  next?.focus({preventScroll:true})
+ }
+ phone.addEventListener('change',reset)
+ matchMedia('(pointer:coarse) and (orientation:landscape)').addEventListener('change',reset)
+}
+
 // Keep the explicit preview switch when going home, without forwarding filters,
 // campaign data, article fragments, or form contents.
 function initHomeLinks(){
@@ -480,24 +528,10 @@ const address=()=>{
 const track=()=>{}
 const pageMeta=()=>({})
 initHomeLinks()
-const menu=$('.hamb')
-const close=()=>{
- menu.setAttribute('aria-expanded','false')
- for(const item of $$('#primary details'))item.open=false
-}
-menu.onclick=()=>menu.getAttribute('aria-expanded')==='true'?close():menu.setAttribute('aria-expanded','true')
-document.addEventListener('keydown',event=>{
- if(event.key!=='Escape'||$('dialog').open)return
- const item=$('#primary details[open]')
- if(item){item.open=false;item.querySelector('summary').focus()}
- else if(menu.getAttribute('aria-expanded')==='true'){close();menu.focus()}
-})
+initNavigation()
 document.addEventListener('click',event=>{
  const target=event.target.closest('button,a,summary')
- if(!target){close();return}
- if(target.matches('#primary summary')){
-  for(const item of $$('#primary details'))if(!item.contains(target))item.open=false
- }else if(target!==menu)close()
+ if(!target)return
  if(returnToTop(event,target))return
  if(target.matches('[data-share]'))share()
  // Avoid reloading a partly filled home form on campaign and index URLs.
