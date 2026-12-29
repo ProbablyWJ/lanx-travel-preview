@@ -152,20 +152,20 @@ dialog h3{margin-right:32px;margin-bottom:16px}
 }
 /* Touch phones, including landscape. Keep the contact action outside the drawer. */
 @media (pointer:coarse) and (max-width:767.98px), (pointer:coarse) and (max-height:500px) and (max-width:959.98px){
- .top{padding-block:0;column-gap:6px}
- .hamb{display:flex;order:2;width:44px}
- .top nav{display:none}
- .hamb[aria-expanded=true]+nav{display:block;position:absolute;top:100%;right:0;max-height:calc(100dvh - var(--nav) - 8px);overflow-y:auto;width:min(360px,100%);padding:12px 20px;border-radius:12px;background:white;box-shadow:var(--shadow)}
- .top nav>a{justify-content:flex-start}
- .top summary{justify-content:space-between}
- .top details div{position:static;max-height:none;min-width:0;overflow:visible;box-shadow:none;padding:0}
+:where(html.nav-ready) .top{padding-block:0;column-gap:6px}
+:where(html.nav-ready) .hamb{display:flex;order:2;width:44px}
+:where(html.nav-ready) .top nav{display:none}
+:where(html.nav-ready) .hamb[aria-expanded=true]+nav{display:block;position:absolute;top:100%;right:0;max-height:calc(100dvh - var(--nav) - 8px);overflow-y:auto;width:min(360px,100%);padding:12px 20px;border-radius:12px;background:white;box-shadow:var(--shadow)}
+:where(html.nav-ready) .top nav>a{justify-content:flex-start}
+:where(html.nav-ready) .top summary{justify-content:space-between}
+:where(html.nav-ready) .top details div{position:static;max-height:none;min-width:0;overflow:visible;box-shadow:none;padding:0}
 }
 @media (pointer:coarse) and (max-width:364px){
- .top{display:grid;grid-template-columns:1fr auto auto;grid-template-rows:40px 20px}
- .top .brand{min-height:40px;grid-area:1/1}
- .top .preview-tag{grid-area:2/1;align-self:start;line-height:1}
- .nav-contact{grid-area:1/2/3/3}
- .hamb{grid-area:1/3/3/4}
+:where(html.nav-ready) .top{display:grid;grid-template-columns:1fr auto auto;grid-template-rows:40px 20px}
+:where(html.nav-ready) .top .brand{min-height:40px;grid-area:1/1}
+:where(html.nav-ready) .top .preview-tag{grid-area:2/1;align-self:start;line-height:1}
+:where(html.nav-ready) .nav-contact{grid-area:1/2/3/3}
+:where(html.nav-ready) .hamb{grid-area:1/3/3/4}
 }
 @media(max-width:959.98px){
  .toolbar:has(#filters) .toggle{display:flex;padding:8px 16px}

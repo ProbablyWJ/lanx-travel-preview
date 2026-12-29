@@ -480,6 +480,8 @@ function initNavigation(){
   if(event.target.closest('#primary'))fold(event.target.closest('details'))
   else close()
  })
+ // Touch navigation stays usable as ordinary links until listeners exist.
+ document.documentElement?.classList?.add('nav-ready')
  if(typeof matchMedia!=='function')return
  const phone=matchMedia('(pointer:coarse) and (max-width:767.98px), (pointer:coarse) and (max-height:500px) and (max-width:959.98px)')
  function reset(){
@@ -560,6 +562,11 @@ if(address().searchParams.get('consult')==='off'){
  document.documentElement.setAttribute('data-contact-disabled','')
 }
 initHome()
+const sampleForm=$('form.lx-form')
+if(data.shareable&&sampleForm?.onsubmit){
+ $('#form-fallback')?.remove()
+ sampleForm.hidden=false
+}
 initArticle()
 watchArticleImages()
 filter()
