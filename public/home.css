@@ -194,4 +194,9 @@
   .lx-steps li+li:before{display:none}
   .lx-about #contact{display:grid;justify-items:start;gap:8px}
 }
+/* Keep each line of the family slogan together on narrow phones. */
+@media(max-width:374px){
+  .lx-hero-copy h1,.lx-about-cover h1{letter-spacing:-.035em}
+  .lx-about-cover>div{padding-inline:clamp(10px,50vw - 150px,24px)}
+}
 @media(prefers-reduced-motion:reduce){.lx-frames img{transition:none}}
