@@ -176,7 +176,7 @@ dialog h3{margin-right:32px;margin-bottom:16px}
  h1{font-size:2rem;line-height:1.25}h2{font-size:1.625rem;line-height:1.3077}h3{font-size:1.25rem;line-height:1.4}
  .grid,.grid.library,.grid.pair{grid-template-columns:minmax(0,1fr)}
  .grid.places{grid-template-columns:repeat(2,minmax(0,1fr))}
- .places .city:first-child{grid-column:1/-1;aspect-ratio:16/9}
+ .places .city:first-child,.places:not(:has(.city:not([hidden]) ~ .city:not([hidden]))) .city{grid-column:1/-1;aspect-ratio:16/9}
  .places .city div{padding:8px}
  .contact,footer .wrap>div{flex-direction:column;align-items:flex-start}
  .contact{padding:24px}footer [data-credits]{display:flex;margin:0}

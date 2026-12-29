@@ -470,7 +470,13 @@ function returnToTop(event,link){
 // Only the isolated visitor build loads this entry point. No data writes, tracking or real enquiry delivery.
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s))
 const offline=false,current=location.pathname,filterScope=new AbortController()
-const address=()=>new URL(location.href)
+// GitHub Pages also serves explicit index.html URLs. Share the canonical
+// directory path so the guide lookup and the poster QR agree.
+const address=()=>{
+ const url=new URL(location.href)
+ url.pathname=url.pathname.replace(/(\/)index\.html$/, '$1')
+ return url
+}
 const track=()=>{}
 const pageMeta=()=>({})
 initHomeLinks()
@@ -494,13 +500,19 @@ document.addEventListener('click',event=>{
  }else if(target!==menu)close()
  if(returnToTop(event,target))return
  if(target.matches('[data-share]'))share()
+ // Avoid reloading a partly filled home form on campaign and index URLs.
+ const hero=target.matches('[data-wa=hero]')
+ if(data.shareable&&document.getElementById('inquiry')&&
+   (hero||target.matches('a[href$="#inquiry"]')&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.shiftKey)){
+  event.preventDefault()
+  if(target.matches('dialog a'))$('dialog').close()
+  if(location.hash!=='#inquiry')location.hash='inquiry'
+  else document.getElementById('inquiry').scrollIntoView()
+  focusEnquiry()
+  return
+ }
  if(target.matches('[data-wa]')&&data.shareable){
-  if(target.matches('[data-wa=hero]')){
-   location.assign('/lanx-travel-preview/#inquiry')
-   document.getElementById('inquiry-title')?.focus()
-  }else{
-   overlay('Plan your China trip','<p>WhatsApp is not connected in this preview. Try the sample form or find our email on the About page.</p><a class="text-link" href="/lanx-travel-preview/#inquiry">Preview the form</a><a class="text-link" href="/lanx-travel-preview/about-us/#contact">Email Lanx Travel</a>')
-  }
+  overlay('Plan your China trip','<p>WhatsApp is not connected in this preview. Try the sample form or find our email on the About page.</p><a class="text-link" href="/lanx-travel-preview/#inquiry">Preview the form</a><a class="text-link" href="/lanx-travel-preview/about-us/#contact">Email Lanx Travel</a>')
  }else if(target.matches('[data-wa]'))overlay('Plan your China trip','<p>Enquiries are closed in this preview. You can still explore our family travel guides.</p><a href="/lanx-travel-preview/guides/">Explore travel guides</a>')
  if(target.matches('dialog a'))$('dialog').close()
  if(target.matches('[data-privacy]'))overlay('Privacy',data.shareable?'<p>The sample form stays in this tab. It does not send or store your details. No analytics are enabled. Use sample information only.</p>':'<p>This private preview does not collect enquiries or send analytics. Filter selections may be kept in this tab.</p>')
