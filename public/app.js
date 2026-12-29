@@ -381,6 +381,67 @@ function watchArticleImages(){
  }
 }
 
+// PULSA R38 entrance logic, scoped to Lanx editorial units. Keep navigation,
+// carousel tracks, article anchors, and form controls immediately usable.
+let stopReveal
+function initScrollReveal(){
+ stopReveal?.()
+ const page=document.querySelector('main')
+ if(!page||!('IntersectionObserver' in window))return
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ if(reduced.matches)return
+ const home=!!page.querySelector('.lx-hero')
+ const units=[
+  '.section-head','.lx-themes>h2','.lx-theme-panels','.lx-prep>h2','.lx-prep>div>a',
+  '.guide-card','.city','.lx-story','.lx-invite','.contact','.further',
+  '.lx-about section>h2','.lx-values>div','.lx-trio>li','.lx-cars>div',
+  '.faq>h2','.faq>details','.article-overview','.article-chapter','.article-check','.article-related>h2'
+ ].join(',')
+ const outside=new WeakSet()
+ const observer=new IntersectionObserver(entries=>{
+  const siblings=new Map()
+  for(const {target,isIntersecting,boundingClientRect:box} of entries){
+   if(!isIntersecting){
+    // Don't hide the visible sliver above the inset, including restored scroll positions.
+    if(home&&!outside.has(target)&&box.top<window.innerHeight&&box.bottom>0){
+     observer.unobserve(target)
+     continue
+    }
+    outside.add(target)
+    if(home)target.classList.add('reveal-pending')
+    continue
+   }
+   observer.unobserve(target)
+   target.classList.remove('reveal-pending')
+   if(!outside.has(target)||reduced.matches||target.matches(':focus-within,:target')||target.querySelector(':target'))continue
+   const parent=target.parentElement,order=siblings.get(parent)||0
+   siblings.set(parent,order+1)
+   target.dataset.revealOrder=String(Math.min(order,2))
+   target.classList.add('scroll-reveal')
+  }
+ },{rootMargin:home?'0px 0px -48px 0px':'0px'})
+ function reset(unit){
+  unit.classList.remove('scroll-reveal','reveal-pending')
+  delete unit.dataset.revealOrder
+ }
+ function finish(event){
+  if(event.animationName==='lanx-content-enter')reset(event.target)
+ }
+ const handlers=new AbortController(),opts={signal:handlers.signal}
+ page.addEventListener('animationend',finish,opts)
+ page.addEventListener('animationcancel',finish,opts)
+ for(const unit of page.querySelectorAll(units)){
+  if(!unit.parentElement.closest(units))observer.observe(unit)
+ }
+ stopReveal=()=>{
+  observer.disconnect()
+  handlers.abort()
+  page.querySelectorAll('.scroll-reveal,.reveal-pending').forEach(reset)
+  stopReveal=null
+ }
+ reduced.addEventListener('change',stopReveal,opts)
+}
+
 // Only the isolated visitor build loads this entry point. No data writes, tracking or real enquiry delivery.
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s))
 const offline=false,current=location.pathname,filterScope=new AbortController()
@@ -392,7 +453,7 @@ const close=()=>{
  menu.setAttribute('aria-expanded','false')
  for(const item of $$('#primary details'))item.open=false
 }
-menu.onclick=()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'))
+menu.onclick=()=>menu.getAttribute('aria-expanded')==='true'?close():menu.setAttribute('aria-expanded','true')
 document.addEventListener('keydown',event=>{
  if(event.key!=='Escape'||$('dialog').open)return
  const item=$('#primary details[open]')
@@ -407,7 +468,7 @@ document.addEventListener('click',event=>{
  }else if(target!==menu)close()
  if(target.matches('[data-share]'))share()
  if(target.matches('[data-wa]')&&data.shareable){
-  if(target.matches('[data-wa=hero],[data-wa=nav],[data-wa=menu]')){
+  if(target.matches('[data-wa=hero]')){
    location.assign('/lanx-travel-preview/#inquiry')
    document.getElementById('inquiry-title')?.focus()
   }else{
@@ -425,5 +486,12 @@ initHome()
 initArticle()
 watchArticleImages()
 filter()
+
+initScrollReveal()
+function focusEnquiry(){
+ if(location.hash==='#inquiry')document.getElementById('inquiry-title')?.focus({preventScroll:true})
+}
+window.addEventListener('hashchange',focusEnquiry)
+focusEnquiry()
 
 })();
