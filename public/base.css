@@ -37,7 +37,7 @@ small,.crumbs,.draft{font-size:.875rem;line-height:1.57143;color:var(--muted)}
 .brand{display:flex;align-items:center;min-height:44px;margin-right:auto;flex:none}
 .top .brand{margin-right:0}.preview-tag{margin-right:auto}.brand img{width:calc(var(--nav) * 2);height:calc(var(--nav) / 2);object-fit:contain;border-radius:0}
 .top nav,.top summary,.top nav a{display:flex;align-items:center;gap:8px;min-height:48px}
-.top nav{gap:32px}
+.top nav{gap:32px;flex-wrap:wrap;row-gap:0}
 .top:not(.front) nav{margin-right:auto}
 .top details{position:relative}
 .top details[open] summary svg{transform:rotate(180deg)}
@@ -118,12 +118,34 @@ dialog h3{margin-right:32px;margin-bottom:16px}
 @media(max-width:1199.98px){
  :root{--nav:72px;--inset:32px;--page-extra:16px;--gap:16px;--row:32px;--space:80px;--head:24px}
  h1{font-size:2.5rem;line-height:1.2}h2{font-size:2rem;line-height:1.25}h3{font-size:1.25rem;line-height:1.4}
- .hamb{display:flex;order:3}.top nav{display:none}
- .hamb[aria-expanded=true]+nav{display:block;position:absolute;top:100%;right:0;background:white;padding:16px 24px;border-radius:16px;box-shadow:var(--shadow);max-height:calc(100dvh - var(--nav));width:min(360px,100%);overflow-y:auto}
- .top details div{position:static;box-shadow:none;min-width:0;padding:0}
- .top summary{justify-content:space-between}
+ .top nav{gap:0 20px;font-size:.9375rem}
+ .top>.btn{padding-inline:16px;font-size:.9375rem}
  .grid.library{grid-template-columns:repeat(2,minmax(0,1fr))}
  .city div{padding:16px}.await{left:16px}
+}
+/* Keep all primary links visible. Move the row below the brand before it crowds the CTA. */
+@media(max-width:1099.98px){
+ .top:not(.front){flex-wrap:wrap;gap:0 12px;padding-top:8px}
+ .top:not(.front) nav{order:1;flex-basis:100%;justify-content:space-between}
+}
+@media(max-width:799.98px){
+ .top.front{flex-wrap:wrap;gap:0 12px;padding-top:8px}
+ .top.front nav{order:1;flex-basis:100%;justify-content:space-between}
+ .top nav{column-gap:8px}
+ .top summary{gap:4px}
+ .top summary svg{width:16px}
+ .top details div{max-height:60dvh;overflow-y:auto}
+}
+@media(max-width:539.98px){
+ .wrap.top{width:calc(100% - 32px)}
+ .top.front,.top:not(.front){column-gap:8px;padding-block:4px}
+ .top nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;font-size:.875rem}
+ .top nav>a,.top summary{min-height:44px;justify-content:center}
+ .top details{position:static}
+ .top details div{top:100%;left:0;right:0;min-width:0}
+ .top .preview-tag{font-size:.75rem}
+ .top:not(.front) .brand img{width:clamp(84px,26vw,128px)}
+ .top>.btn{font-size:.8125rem;min-height:44px;padding:6px 10px}
 }
 @media(max-width:959.98px){
  .toolbar:has(#filters) .toggle{display:flex;padding:8px 16px}
@@ -132,7 +154,6 @@ dialog h3{margin-right:32px;margin-bottom:16px}
 @media(max-width:767.98px){
  :root{--nav:64px;--inset:24px;--page-extra:8px;--space:64px}
  h1{font-size:2rem;line-height:1.25}h2{font-size:1.625rem;line-height:1.3077}h3{font-size:1.25rem;line-height:1.4}
- .top>.btn{display:none}.top{gap:8px}.top nav .btn{display:inline-flex;margin-top:16px}
  .grid,.grid.library,.grid.pair{grid-template-columns:minmax(0,1fr)}
  .grid.places{grid-template-columns:repeat(2,minmax(0,1fr))}
  .places .city:first-child{grid-column:1/-1;aspect-ratio:16/9}
