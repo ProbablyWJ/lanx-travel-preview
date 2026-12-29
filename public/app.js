@@ -73,9 +73,13 @@ function initHome(enquiry){
     })
     const index=slides.indexOf(active)
     if(slides.length>1&&!paused&&inside&&!document.hidden&&hero.isConnected) timer=setTimeout(()=>{
-      const next=slides[(index+1)%slides.length]
-      if(next.complete && next.naturalWidth) active=next
-      else next.loading='eager'
+      // Skip a stalled download for this turn only. Keep the current frame
+      // if none of the alternatives are ready.
+      for(let step=1;step<slides.length;step++){
+        const next=slides[(index+step)%slides.length]
+        if(next.complete && next.naturalWidth){active=next;break}
+        if(!next.complete)next.loading='eager'
+      }
       update()
     },6000)
   }
