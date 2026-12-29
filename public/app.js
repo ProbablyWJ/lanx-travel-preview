@@ -164,11 +164,12 @@ function initHome(enquiry){
   }
   // Native fragment navigation can clear early focus after the script runs.
   // Restore it once after navigation without taking it back from a visitor.
-  window.addEventListener('pageshow',()=>requestAnimationFrame(()=>{
-    if(document.activeElement===document.body)focusInquiry()
-  }),opts)
+  function initialFocus(){
+    if(document.activeElement===document.body&&!document.querySelector('#primary details[open]'))focusInquiry()
+  }
+  window.addEventListener('pageshow',()=>requestAnimationFrame(initialFocus),opts)
   window.addEventListener('hashchange',focusInquiry,opts)
-  focusInquiry()
+  initialFocus()
 }
 function initArticle(){
   window.lanxArticleListeners?.abort()
@@ -480,10 +481,29 @@ function initNavigation(){
   if(event.target.closest('#primary'))fold(event.target.closest('details'))
   else close()
  })
- // Touch navigation stays usable as ordinary links until listeners exist.
- document.documentElement?.classList?.add('nav-ready')
  if(typeof matchMedia!=='function')return
  const phone=matchMedia('(pointer:coarse) and (max-width:767.98px), (pointer:coarse) and (max-height:500px) and (max-width:959.98px)')
+ // A deferred script can arrive after someone has used the native links.
+ // Open the drawer before its CSS takes effect so focus never becomes hidden.
+ const active=document.activeElement
+ const focused=active?.closest('#primary')
+ if(phone.matches&&(focused||$('#primary details[open]'))){
+  $('.hamb')?.setAttribute('aria-expanded','true')
+ }
+ document.documentElement?.classList?.add('nav-ready')
+ if(focused){
+  if(phone.matches)active.scrollIntoView({block:'nearest'})
+  // Native fragment handling can drop focus after deferred scripts finish.
+  // Only repair that first load, and never undo a later interaction.
+  const pending=new AbortController(),options={capture:true,signal:pending.signal}
+  for(const type of ['pointerdown','keydown','focusin'])document.addEventListener(type,()=>pending.abort(),options)
+  window.addEventListener('pageshow',event=>{
+   pending.abort()
+   if(!event.persisted&&document.activeElement===document.body&&active.isConnected&&active.getClientRects().length){
+    active.focus()
+   }
+  },options)
+ }
  function reset(){
   const focus=document.activeElement
   const summary=focus?.closest('#primary details')?.querySelector('summary')
@@ -576,6 +596,5 @@ function focusEnquiry(){
  if(location.hash==='#inquiry')document.getElementById('inquiry-title')?.focus({preventScroll:true})
 }
 window.addEventListener('hashchange',focusEnquiry)
-focusEnquiry()
 
 })();
