@@ -137,7 +137,6 @@ dialog h3{margin-right:32px;margin-bottom:16px}
  .top details div{max-height:60dvh;overflow-y:auto}
 }
 @media(max-width:539.98px){
- .wrap.top{width:calc(100% - 32px)}
  .top.front,.top:not(.front){column-gap:8px;padding-block:4px}
  .top nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;font-size:.875rem}
  .top nav>a,.top summary{min-height:44px;justify-content:center}
@@ -146,6 +145,11 @@ dialog h3{margin-right:32px;margin-bottom:16px}
  .top .preview-tag{font-size:.75rem}
  .top:not(.front) .brand img{width:clamp(84px,26vw,128px)}
  .top>.btn{font-size:.8125rem;min-height:44px;padding:6px 10px}
+}
+@media(max-width:379.98px){
+ .top>.btn{flex:1;padding:4px 6px;line-height:1.25;text-wrap:balance}
+ .top:not(.front) .brand img{width:84px}
+ .top:not(.front){column-gap:6px}
 }
 @media(max-width:959.98px){
  .toolbar:has(#filters) .toggle{display:flex;padding:8px 16px}
