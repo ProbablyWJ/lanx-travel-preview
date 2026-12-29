@@ -27,7 +27,6 @@
   align-items:center;
   gap:0 8px;
 }
-.article-crumb a:hover,.article-crumb a:focus-visible { text-decoration:underline; }
 .article-lead h1,.article-lead p,.article-byline { margin:16px 0 0; }
 .article-lead p,.article-chapter p {
   font-weight:400;
@@ -127,8 +126,6 @@
   font-size:16px;
   font-weight:600;
   line-height:24px;
-  text-decoration:underline;
-  text-underline-offset:4px;
 }
 .article-next svg { flex-shrink:0; }
 .article-share {

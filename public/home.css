@@ -1,9 +1,14 @@
 /* UI v1.5 • P01 & P04 • V2 layout */
 .lx-mark{display:block;width:40px;height:40px}
 .lx-hero,.lx-about-cover,.lx-inquiry{position:relative;isolation:isolate;display:grid;align-items:center;background:#252a2b;color:white}
-/* Leave room for the next heading on short laptop displays. Content can still grow. */
-.lx-hero{width:100%;grid-template-columns:100%;min-height:46vw;min-height:min(46vw,calc(100svh - var(--nav) - 164px))}
-.lx-hero+.section{margin-top:clamp(48px,8svh,80px)}
+/* Halfway between the original aspect ratio and the compact version.
+   Keep space for the next heading on wide, short windows. */
+.front+main{
+ --original:50vw;--compact:min(46vw,100svh - var(--nav) - 164px);
+ --banner:min((var(--original) + var(--compact)) / 2,100svh - var(--nav) - 84px)
+}
+.lx-hero{width:100%;grid-template-columns:100%;min-height:48vw;min-height:var(--banner)}
+.lx-hero+.section{margin-top:clamp(32px,100svh - var(--nav) - var(--banner) - 52px,min(8svh,80px))}
 .lx-inquiry{scroll-margin-top:16px}
 @media screen and (prefers-reduced-motion:no-preference){
  .lx-hero-copy h1{animation:lanx-intro 520ms cubic-bezier(.22,.61,.36,1) backwards}
@@ -73,7 +78,6 @@
 .lx-prep h2{max-width:7ch}
 .lx-prep>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:64px 24px}
 .lx-prep a{display:block}
-.lx-prep a:hover h3{text-decoration:underline;text-underline-offset:4px}
 .lx-prep .lx-mark{height:56px;width:56px;margin-bottom:16px}
 .lx-prep p,.lx-values p,.lx-trio p,.lx-cars p{font-size:1rem;line-height:1.625;color:#494949;margin:8px 0 0}
 .lx-story>img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
@@ -81,7 +85,7 @@
 .lx-inquiry{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:40px;border-radius:12px;overflow:hidden}
 .lx-invite{padding:24px}
 .lx-invite h2{max-width:12ch;color:white}
-.lx-invite .btn{display:inline-flex;align-items:center;justify-content:start;padding-inline:0;gap:8px;color:white;background:none;text-decoration:underline;text-underline-offset:4px}
+.lx-invite .btn{display:inline-flex;align-items:center;justify-content:start;padding-inline:0;gap:8px;color:white;background:none}
 .lx-inquiry:before{background:linear-gradient(90deg,#080d13b3,#080d1377 54%,#080d1300)}
 .lx-form{display:grid;gap:16px;padding:32px;border-radius:12px;background:#fffffff5;color:#191919;min-width:0}
 .lx-form label,.lx-form legend,.lx-form button,.lx-form span,.lx-about [data-privacy]{font-size:1rem;line-height:1.5;font-weight:500}
@@ -96,7 +100,7 @@
 .lx-channels input:focus-visible+span{outline:3px solid currentColor;outline-offset:-5px}
 .lx-form-actions,.lx-about #contact{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 .lx-form-actions .btn{font-weight:600}
-.lx-form-actions [data-privacy],.lx-about #contact>*{text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+.lx-form-actions [data-privacy],.lx-about #contact>*{min-height:44px;display:inline-flex;align-items:center}
 .lx-preview,.lx-about section>p.lx-preview,.lx-form [data-receipt]{line-height:1.57;font-size:.875rem;color:#555;margin:0}
 .lx-form [data-receipt]{font-weight:600}
 .lx-form .btn:disabled{opacity:.65;cursor:default}
@@ -123,7 +127,7 @@
 .lx-steps li+li:before{content:'';position:absolute;top:24px;right:50%;width:calc(100% + 40px);height:1px;background:#999;z-index:-1}
 .lx-about #contact{margin-top:32px;font-size:1rem;overflow-wrap:anywhere}
 @media(max-width:1199.98px){
-  .lx-hero{min-height:min(51vw,calc(100svh - 264px))}
+  .front+main{--original:56.25vw;--compact:min(51vw,100svh - 264px)}
   .lx-hero-copy{gap:48px}
   .lx-hero-copy h1{font-size:3rem;line-height:1.1667}
   .lx-story,.lx-values,.lx-cars,.lx-inquiry,.lx-prep>div{column-gap:16px}
@@ -151,7 +155,7 @@
   .lx-story>div{padding-inline:0}
 }
 @media(max-width:767.98px){
-  .lx-hero{min-height:min(114vw,calc(100svh - 260px))}
+  .front+main{--original:125vw;--compact:min(114vw,100svh - 260px)}
   .lx-about-cover:before{background:linear-gradient(0deg,#060d17b9,#060d1777 64%,#060d1714)}
   .lx-hero-inner{padding:48px 0}
   .lx-frames img:first-child{object-position:29% center}
